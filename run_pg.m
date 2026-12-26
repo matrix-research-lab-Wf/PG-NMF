@@ -2,10 +2,7 @@ function [scores,H,J] = run_pg(dataDir,name,split)
 % Run PG-NMF and its unit-sphere control on one fixed split.
 % Example: run_pg('data','COIL20',1)
 root=fileparts(mfilename('fullpath'));
-a=load(fullfile(dataDir,[name '.mat']),'fea','gnd');
-[~,~,y]=unique(a.gnd(:));
-X=max(0,double(a.fea));
-X=X./max(sqrt(sum(X.^2,2)),1e-8);
+[X,y]=prepare_data(dataDir,name);
 n=size(X,1);assert(n==numel(y));
 fid=fopen(fullfile(root,'splits.txt'),'r');
 assert(fid>=0);cleanup=onCleanup(@()fclose(fid));

@@ -8,7 +8,12 @@ Run from the repository root. The summary uses saved scores and needs no images.
 
     summary = summarize_pg();
 
-To fit both models on the first COIL20 split, put COIL20.mat in data/ and run:
+Optdigits is bundled under CC BY 4.0. Test the complete pipeline on one split:
+
+    verify_data([], 'Optdigits');
+    result = run_all([], 'Optdigits', 1);
+
+For COIL20, follow the [dataset guide](data/README.md), place COIL20.mat in data/ and run:
 
     [scores,H,J] = run_pg('data','COIL20',1);
     figure; plot(J); xlabel('Sweep'); ylabel('Objective');
@@ -18,18 +23,17 @@ The code uses matchpairs for cluster matching. H contains the PG-NMF codes. J co
 
 ## Data and splits
 
-Use a MAT file named after the dataset, with fea (one image per row) and gnd (one class ID per row). Preserve row and feature order. See the [HLPNMF data collection](https://github.com/ljisxz/HLPNMF) for benchmark versions and [UCI Optical Recognition of Handwritten Digits](https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits) for Optdigits. Follow the original access and usage terms. The images are not distributed here.
-
-Sample counts: AR 1680, COIL100 7200, COIL20 1440, MNIST 6996, MSRA25 1799, Optdigits 5620, PIE 2856, Palm 2000 and YaleB 2414. The scalability version of PIE is a different collection. data.sha256 identifies the exact local MAT files by byte content; re-saving a MAT file may change its checksum.
+See the [dataset guide](data/README.md) for file links, licenses and exact versions. The [nine-dataset summary](results/main_results.csv) uses the 180 archived pairs in scores.csv. ACC and NMI are reported as means and sample standard deviations in percent. Deltas are PG-NMF minus spherical smoothing in percentage points (ACC and NMI) or raw similarity units (within and between).
 
 Each line of splits.txt gives the dataset, split number (1 to 20), sample count and one-based labeled row indices. All other rows form the evaluation set. Each class contributes 10% labeled samples rounded up. Graph scoring uses only the observed labels. The runner compares each fit with the corresponding archived row and prints the largest absolute discrepancy.
 
 ## Reproduce the paired experiment
 
-    a = readtable('scores.csv');
-    for k = 1:height(a)
-        run_pg('data',a.dataset{k},a.split(k));
-    end
+    verify_data('data');
+    out = run_all('data');
+    writetable(out,'my_runs.csv');
+
+For a subset, use e.g. run_all('data',{'COIL20','PIE'},1:3). The full run requires all nine files including MSRA25. Missing or mismatched inputs stop execution before fitting. run_all returns newly computed scores and leaves the reference CSV unchanged.
 
 pg_graph_pool_r2019a.m constructs the candidate graphs. pg_init.m scores each graph by three-fold held-out margins, mixes the candidates and initializes the codes. pg_fit.m performs 30 alternating sweeps. Mode 2 uses projector smoothing and mode 1 uses ordinary smoothing on unit codes. The graph, initial factors and labeled rows are identical within a pair.
 
