@@ -25,7 +25,7 @@ The code uses matchpairs for cluster matching. H contains the PG-NMF codes. J co
 
 See the [dataset guide](data/README.md) for file links, licenses and exact versions. The [nine-dataset summary](results/main_results.csv) uses the 180 archived pairs in scores.csv. ACC and NMI are reported as means and sample standard deviations in percent. Deltas are PG-NMF minus spherical smoothing in percentage points (ACC and NMI) or raw similarity units (within and between).
 
-Each line of splits.txt gives the dataset, split number (1 to 20), sample count and one-based labeled row indices. All other rows form the evaluation set. Each class contributes 10% labeled samples rounded up. Graph scoring uses only the observed labels. The runner compares each fit with the corresponding archived row and prints the largest absolute discrepancy.
+Each line of splits.txt gives the dataset, split number (1 to 20), sample count and one-based labeled row indices. All other rows form the evaluation set. For a labeling rate of p percent and a class of size n, select ceil(p*n/100) labeled images independently in each class. The main study uses p = 10. For example, COIL20 has 72 images per class, so each split labels 8 per class (160 total) and evaluates 1,280. The runner checks every class before fitting. Graph scoring uses only the observed labels. The runner compares each fit with the corresponding archived row and prints the largest absolute discrepancy.
 
 ## Reproduce the paired experiment
 
